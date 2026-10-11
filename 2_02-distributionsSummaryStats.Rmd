@@ -1,66 +1,88 @@
 # Distributions and summarising data
 
-When you collect data in biology—whether it’s measuring bird wing lengths, tracking flowering times, or measuring the effect of physiological stressors in the lab—you’re dealing with distributions. The first step to making sense of these distributions is to summarise and explore them. Summarising helps us uncover patterns, identify variability, and ask meaningful questions. For example: 
+When you collect data in biology - whether you are measuring bird wing lengths, tracking flowering times, or counting moths in traps - you are dealing with distributions. The first step in making sense of these distributions is to explore and summarise them. This helps us describe typical values, quantify variation, notice unusual observations, and ask useful scientific questions. For example:
 
-- Are larger ponds home to more invertebrate species?  
-- Does temperature influence flowering time in plants?  
-- Is body mass correlated with lifespan in mammals?  
+- Are larger ponds home to more invertebrate species?
+- Does temperature influence flowering time in plants?
+- Is body mass associated with lifespan in mammals?
 
-To answer these questions, we need to understand the data we’re working with. This chapter guides you through key concepts in exploring and summarising biological data, including how to define variables, avoid common pitfalls like bias, and use R to visualise and summarise distributions. We'll end with a brief look at the "law of large numbers".
+This chapter introduces populations and samples, probability, normal and Poisson distributions, and useful summaries of centre, spread, and shape. It ends by showing how repeated sampling and sample size affect the precision of an estimate.
+
+```{block 2-02-distributionsSummaryStats-route, type="do-something"}
+**What you should learn**
+
+By the end of this chapter, you should be able to:
+
+1. identify a target population, sampling frame, sample, and potential selection bias;
+2. choose useful summaries of centre, spread, and shape for a biological data set;
+3. distinguish a continuous normal model from a discrete Poisson model;
+4. distinguish variability among observations (SD) from uncertainty in a sample mean (SEM); and
+5. explain why a larger representative sample generally improves precision but need not correct selection bias.
+
+**Practical route (about 50-55 minutes)**
+
+Complete the four blocks labelled **Core**: normal simulation and summaries (10-12 minutes), sampling distributions and SEM (12-15 minutes), Poisson counts (10-12 minutes), and virtual dice (12-15 minutes). Allow about 5 minutes for discussion and debugging. Sections labelled **Extension** are useful but are not required during the one-hour practical.
+```
 
 ## Relationships in Data: Response and Explanatory Variables
 
 In biological studies, one of the most common goals is to explore relationships between variables. For example, how does island size affect species diversity? Or how does temperature influence metabolic rate? Answering these questions involves two key types of variables:
 
-- **Response Variable**: The variable you measure or aim to explain. This could be species diversity, metabolic rate, or population growth. By convention, it’s plotted on the **y-axis** of a graph.
-- **Explanatory Variable**: The variable you suspect influences the response variable, such as island size or temperature. 
+- **Response variable**: the variable you measure or aim to explain. This could be species diversity, metabolic rate, or population growth. By convention, it is plotted on the **y-axis** of a graph.
+- **Explanatory variable**: the variable you suspect may explain variation in the response variable, such as island size or temperature. By convention, it is plotted on the **x-axis**.
 
-These variables are also known as **dependent** (response) and **independent** (explanatory) variables. However, I prefer the terms 'response' and 'explanatory' because they avoid implying causation. For instance, in some areas, higher animal population densities (response variable) might be observed near roads, which serve as a source of roadkill (explanatory variable). This pattern reflects resource availability rather than roads directly causing increased population growth.
+These variables are also called **dependent** and **independent** variables. I prefer *response* and *explanatory* because these terms do not imply causation. For instance, higher animal densities might be observed near roads where roadkill provides food. This association does not mean that roads directly cause population growth.
 
-Think of it like this: the response variable is the outcome you are measuring, while the explanatory variable is the factor you are examining for patterns or associations with that outcome. These roles are crucial to keep clear, not only during data analysis but also when visualising results. By convention, the response variable is plotted on the y-axis, and the explanatory variable on the x-axis. This convention does not suggest causation; it simply reflects the structure of the analysis.
-
-
+Keeping the roles of the variables clear is important both when analysing data and when visualising results. The x- and y-axis convention describes the structure of an analysis; by itself, it does not establish a causal relationship.
 
 ## Populations, Samples, and Bias
 
-In our studies, we often want to make generalisations about a statistical **population**. In statistics, the term **population** can describe any collection of individuals, items, or events that are of interest for some question. This goes beyond traditional biological populations defined as the individuals of species in a particular area. For example, if we are studying cuckoo migration, the population might be defined as all the migration routes taken by all cuckoo individuals over a 2-year period. Similarly, if we are studying bird song in skylark, the population may consist of all songs produced by all skylark individuals in Denmark over a 1-year period.
+In our studies, we often want to generalise to a statistical **target population**: the complete collection of individuals, items, events, or measurements addressed by the scientific question. This can be broader than the usual biological meaning of a population. For example, a target population might be all migration routes taken by cuckoos over a two-year period, or all songs produced by skylarks in Denmark during one breeding season.
 
-The limits of a population are defined by the researcher, either for practical reasons or to align with a specific theory or question. These limits are critical because they determine the scope of the study and the generalisability of its findings. In most cases, studying an entire population is impractical due to constraints of time, resources, or logistics. Instead, we collect data from a **sample**, a smaller subset of the population, to make inferences about the larger group.
+Four related terms are useful:
 
-For these inferences to be reliable, the sample should be **representative**: it should capture the variability of the population. A representative sample ensures that the characteristics of the sample closely mirror those of the population, minimizing the risk of biased conclusions. Representativeness can often be achieved by **sampling randomly** from the population, where every observation has an equal chance of being included. However, randomness alone does not guarantee representativeness, especially in populations with significant variability or subgroups. Thoughtful sampling strategies, such as stratified sampling, may be necessary to account for these complexities. In stratified sampling, the population is divided into subgroups (**strata**) based on key characteristics (e.g., sex, habitat type, day/night), and samples are taken randomly from each subgroup to ensure that the subgroups are adequately represented.
+- The **target population** is the group about which we want to draw conclusions.
+- The **sampling frame** is the part of that population that can actually be identified or reached by the study.
+- The **sample** is the set of observations that is measured.
+- The **sampling mechanism** is the process that determines which observations enter the sample.
 
-**Selection bias** occurs when certain observations are more likely to be included in the sample than others, leading to a systematic overrepresentation or underrepresentation of particular traits or subgroups. This bias can distort inferences about the population. Eliminating selection bias requires careful planning and consideration of the study design. Even with careful planning, selection bias can still arise in unexpected ways, as illustrated by these common examples from biological studies:
+Imagine that our target population is all moths active in a woodland during the summer. A list of accessible trapping locations could form the sampling frame. The moths caught on selected trap-nights are the sample. Where and when traps are placed, and which moths are attracted to light, are parts of the sampling mechanism. A light-trap sample may be useful, but it cannot automatically represent moths that are inactive at night or are not attracted to light.
 
-* Butterfly surveys conducted only on sunny days may overestimate the abundance of sun-loving species while missing shade-tolerant species.
-* Wildlife surveys conducted near roads or trails may overrepresent species tolerant of human disturbance and underestimate those in remote or undisturbed habitats.
-* Monitoring flowering times only in urban areas might overestimate responses to warmer temperatures and miss important dynamics in natural environments.
-* Estimating insect biodiversity using light traps exclusively may overrepresent moths and other light-attracted insects, while neglecting species not drawn to light.
-* Behavioural research on captive animals may overrepresent behaviours suited to confined spaces, failing to reflect the natural behaviours seen in the wild.
+A **representative** sample reflects the features of the target population that matter for the question. Probability sampling helps us pursue this goal, but a random sample is not guaranteed to resemble the population exactly: a small random sample can be atypical by chance. Nor must every valid design give every observation the same inclusion probability. For example, a stratified design can deliberately sample habitats at different rates and account for that design during analysis.
 
-Recognising and addressing these biases is essential for ensuring that insights derived from a sample are representative of the broader population. A good understanding of potential bias will clarify the study’s limitations in generalisability. While achieving representativeness is a critical goal, it is noteworthy that the sample size required to capture population variability and detect meaningful effects or differences may often be smaller than expected. This topic will be explored in the later [Chapter on power analysis](https://jonesor.github.io/BB852_Book/power-analysis-by-simulation.html).
+**Selection bias** occurs when the sampling mechanism systematically makes some observations more likely to be included than others. This can distort conclusions about the target population. Strong biological examples include:
 
-Once a representative sample is collected, the next step is often to explore and summarise the data to uncover patterns or relationships. Statistical distributions provide a framework for describing this variability and later for testing hypotheses about the population.
+- wildlife surveys near roads or trails, which may overrepresent species tolerant of human disturbance;
+- butterfly surveys conducted only on sunny days, which may miss species active under other conditions; and
+- insect surveys based only on light traps, which overrepresent light-attracted species.
 
+Repeated measurements also require care. Measuring one moth ten times may improve measurement precision, but it does not usually provide ten independent moths. The relevant sample size depends on the experimental unit and sampling design.
+
+A larger well-designed sample generally reduces random estimation error. A larger biased sample, however, can remain systematically wrong. A thousand trap-nights using the same biased trapping method do not make non-attracted moth species appear. Keep this distinction in mind when we return to the law of large numbers.
+
+Once a suitable sample has been collected, distributions and descriptive statistics help us understand its centre, spread, and shape. They also provide a foundation for later inference about the target population.
 
 ## Probability, odds, and uncertainty
 
-Because we almost always work with a *sample* rather than the whole population, and because biological systems are inherently variable, nearly every conclusion we draw carries some **uncertainty**. A large part of statistics is simply the business of measuring and communicating that uncertainty honestly. The language we use to do this is **probability**.
+Because we usually work with a sample rather than the whole target population, and because biological systems are variable, our conclusions carry **uncertainty**. Probability gives us a language for describing that uncertainty.
 
 ### Probability
 
-The **probability** of an event is a number between 0 and 1 that expresses how likely it is to happen. A probability of 0 means the event is impossible, a probability of 1 means it is certain, and values in between express intermediate degrees of likelihood (often written as percentages, so 0.25 = 25%). One useful way to think about probability is as a **long-run relative frequency**: if you could repeat something many times, the probability is the proportion of times the event would occur. If the probability that a particular skylark survives the winter is 0.7, then out of many such birds we would expect about 70% to survive.
+The **probability** of an event is a number between 0 and 1 that describes how likely the event is. A probability of 0 means the event is impossible, a probability of 1 means it is certain, and intermediate values express intermediate likelihoods. Probabilities are also often written as percentages, so 0.25 is 25%.
 
-A helpful rule is that the probabilities of all possible mutually exclusive outcomes must add up to 1. So if the probability of survival is 0.7, the probability of *not* surviving must be \(1 - 0.7 = 0.3\).
+One useful interpretation is a **long-run relative frequency**. If the survival probability for a particular type of skylark is 0.7, we would expect about 70% of many comparable birds to survive. The probabilities of all mutually exclusive possible outcomes must sum to 1. If the probability of survival is 0.7, the probability of not surviving is therefore \(1 - 0.7 = 0.3\).
 
 ### Odds
 
-**Odds** are a different way of expressing the same information. Instead of comparing the number of "successes" to the total (as a probability does), odds compare the chance of an event happening to the chance of it *not* happening:
+**Extension - optional background for logistic regression.** Odds are not required for this practical, but they preview the binomial GLM chapter.
+
+**Odds** express the same information as a probability in a different way. A probability compares successes with the total, whereas odds compare the probability of an event with the probability that it does not happen:
 
 \[
 \text{odds} = \frac{p}{1 - p}
 \]
 
-For example, a probability of 0.5 gives odds of \(0.5 / 0.5 = 1\) (you may have heard this called "evens", or "1 to 1"). A probability of 0.8 gives odds of \(0.8 / 0.2 = 4\) ("4 to 1"), and a probability of 0.2 gives odds of \(0.2 / 0.8 = 0.25\) ("1 to 4"). We can convert back again with \(p = \text{odds} / (1 + \text{odds})\).
+For example, a probability of 0.5 gives odds of \(0.5 / 0.5 = 1\), often called 1 to 1. A probability of 0.8 gives odds of \(0.8 / 0.2 = 4\), or 4 to 1. We can convert back using \(p = \text{odds} / (1 + \text{odds})\).
 
 ```{r 2-02-distributionsSummaryStats-odds}
 p <- c(0.2, 0.5, 0.7, 0.8)
@@ -68,388 +90,566 @@ odds <- p / (1 - p)
 odds
 ```
 
-Why bother with odds when probabilities seem more intuitive? The reason is that odds behave more conveniently for modelling. A probability is trapped between 0 and 1, but odds can take any value from 0 (an impossible event) up towards infinity (a near-certain one). If we then take the natural logarithm of the odds — the **log-odds**, or **logit** — we get a quantity that is symmetric around zero and can range from \(-\infty\) to \(+\infty\):
+Taking the natural logarithm of the odds gives the **log-odds**, or **logit**:
 
 \[
 \text{logit}(p) = \log\left(\frac{p}{1-p}\right)
 \]
 
-This unbounded scale is exactly what makes odds so useful: it is the foundation of **logistic regression** (a binomial GLM), which you will meet in the [chapter on other GLM families](https://jonesor.github.io/BB852_Book/extending-use-cases-of-glm.html). There, models are fitted on the log-odds scale and then back-transformed to probabilities, so it is worth becoming comfortable with the idea now.
+Log-odds can range from \(-\infty\) to \(+\infty\). This makes them useful in logistic regression, which you will meet in the [chapter on other GLM families](https://jonesor.github.io/BB852_Book/extending-use-cases-of-glm.html).
 
 ### Uncertainty and certainty
 
-Probability is the natural way to put a number on how *certain* or *uncertain* we are. When a forecaster says there is a 90% chance of rain, or when we later say we are "95% confident" that a mean lies within some range, these are all probability statements about our degree of certainty.
+Probabilities about future random events and frequentist confidence statements are not the same thing. A forecast of a 90% chance of rain assigns a probability to a future event. In contrast, a 95% frequentist confidence-interval **procedure** is designed, under its assumptions, to produce intervals that contain the fixed population parameter in about 95% of repeated samples. Strictly speaking, this is not a 95% probability statement about whether the fixed parameter lies in one particular interval that has already been calculated.
 
-A key idea running through the rest of this book is that we are almost never 100% certain about anything we estimate from a sample — but we *can* quantify how uncertain we are, and we can reduce that uncertainty by collecting more or better data. The tools you will meet later — **confidence intervals**, **p-values**, and **statistical power** — are all formal ways of expressing and managing this uncertainty. The law of large numbers, which we return to at the end of this chapter, captures the most important practical consequence: the more data we gather, the closer our sample estimates tend to get to the truth.
+The repeated-sampling simulation later in this chapter will make this distinction more concrete. Confidence intervals, p-values, and statistical power answer different questions; they are not interchangeable measures of uncertainty in an individual estimate.
+
+More data can reduce random uncertainty when observations are suitably sampled and provide relevant independent information. More data do not automatically remove systematic selection bias. A large, unrepresentative moth-trap sample may be very precise about the wrong target.
 
 ### Probability density
 
-For outcomes we can count — heads or tails, the number on a die, the number of eggs in a nest — we can talk directly about the probability of each specific outcome. But for things we *measure* on a continuous scale — a wing length, a body mass, a temperature — the probability of getting any *exact* value (say, a wing length of precisely 95.0000… mm) is effectively zero, because there are infinitely many possible values.
+For outcomes we can count - heads or tails, the number on a die, or the number of eggs in a nest - we can discuss the probability of each specific outcome. For a measurement on a continuous scale, such as wing length, body mass, or temperature, the probability of obtaining any one exact value is effectively zero because infinitely many values are possible.
 
-To describe continuous variables we therefore use **probability density** rather than probability directly. Density is not itself a probability; it is probability *per unit* of the measurement, arranged so that the **area** under the density curve between two values gives the probability of falling in that range, and the total area under the whole curve is exactly 1. This is precisely what the y-axis labelled "Density" means in the distribution plots that follow: where the curve is high, probability is concentrated; where it is low, outcomes are rare. In the normal-distribution figure shortly, the shaded bands (1 SD ≈ 68%, 2 SD ≈ 95%) are *areas* under the curve — and therefore probabilities.
-
-These ideas come to life once we look at whole **distributions** of outcomes, which we turn to now.
+We therefore describe continuous variables using **probability density**. Density is not itself a probability. The **area** under a density curve between two values gives the probability of falling in that range, and the total area under the curve is 1. In the normal-distribution figure below, the shaded bands are areas under the curve and therefore represent probabilities.
 
 ### Distributions
 
-A statistical distribution describes the relative frequency or probability of possible outcomes, either from observed data or a theoretical model, if repeated samples were taken or if the process occurred many times. Distributions are important because (1) they provide a framework for summarising and describing patterns in the data, and (2) they underpin assumptions in many statistical approaches. For example, some statistical analyses assume that **residuals** (the differences between observed and predicted values) follow a normal distribution.
+An **empirical distribution** describes the values observed in a data set and how frequently they occurred. A **theoretical probability distribution** is a mathematical model for a process that could generate observations. These are related, but they are not identical: a finite empirical distribution will not match a theoretical model perfectly.
 
-The **normal distribution**, also called the Gaussian distribution, is a symmetrical bell-shaped curve centered on the mean. It is characterized by two parameters: the mean (average) and the standard deviation (s.d.), which measures the spread of the data. Approximately 68% of observations fall within 1 s.d. of the mean, and 95% fall within 2 s.d..
+Distributions help us summarise patterns and provide models used in later statistical analyses. Assumptions for linear models generally concern the conditional errors or residuals, not a blanket requirement that every raw response variable must be normally distributed.
 
-```{r 2-02-distributionsSummaryStats-1, echo = FALSE, fig.height=3, fig.width = 4,fig.align='center'}
-# Load necessary libraries
-library(ggplot2)
-library(dplyr)
+The **normal distribution**, also called the Gaussian distribution, is a symmetrical bell-shaped model characterised by a population mean, \(\mu\), and population standard deviation, \(\sigma\). Approximately 68% of its probability lies within one \(\sigma\) of \(\mu\), and approximately 95% lies within two \(\sigma\).
 
-# Create the data frame with normal distribution density and highlight regions for 1 and 2 SDs
-normData <- data.frame(x = seq(-3, 3, 0.1)) %>%
+```{r 2-02-distributionsSummaryStats-1, echo = FALSE, fig.height = 3, fig.width = 4, fig.align = 'center'}
+normal_density <- data.frame(x = seq(-3, 3, 0.1)) %>%
   mutate(
-    dens = dnorm(x, mean = 0, sd = 1),
-    sd1 = between(x, -1, 1),
-    sd2 = between(x, -2, 2)
+    density = dnorm(x, mean = 0, sd = 1),
+    within_one_sd = between(x, -1, 1),
+    within_two_sd = between(x, -2, 2)
   )
 
-# Create the plot
-ggplot(normData, aes(x = x, y = dens)) +
-  geom_line() +  # Line for the normal distribution
-  geom_ribbon(  # Area for 2 SD region
-    data = filter(normData, sd2),
-    aes(ymax = dens, ymin = 0), fill = "#00517f"
+ggplot(normal_density, aes(x = x, y = density)) +
+  geom_line() +
+  geom_ribbon(
+    data = filter(normal_density, within_two_sd),
+    aes(ymax = density, ymin = 0), fill = "#00517f"
   ) +
-  geom_ribbon(  # Area for 1 SD region
-    data = filter(normData, sd1),
-    aes(ymax = dens, ymin = 0), fill = "#0072B2"
+  geom_ribbon(
+    data = filter(normal_density, within_one_sd),
+    aes(ymax = density, ymin = 0), fill = "#0072B2"
   ) +
-  # Use annotate for the 1 SD segment and label
-  annotate(
-    "segment", x = -1, xend = 1, y = 0.22, yend = 0.22,
-    colour = "#FFFFFF", linewidth = 1.5
+  annotate("segment", x = -1, xend = 1, y = 0.22, yend = 0.22,
+           colour = "white", linewidth = 1.5) +
+  annotate("label", label = "1 SD: about 68%", x = 0, y = 0.22,
+           colour = "gray10", fill = "white") +
+  annotate("segment", x = -2, xend = 2, y = 0.05, yend = 0.05,
+           colour = "white", linewidth = 1.5) +
+  annotate("label", label = "2 SD: about 95%", x = 0, y = 0.05,
+           colour = "gray10", fill = "white") +
+  labs(
+    x = "Distance from the mean (standard deviations)",
+    y = "Density",
+    title = "The normal distribution"
   ) +
-  annotate(
-    "label", label = "1 SD: 68%", x = 0, y = 0.22,
-    colour = "gray10", fill = "#FFFFFF"
-  ) +
-  # Use annotate for the 2 SD segment and label
-  annotate(
-    "segment", x = -2, xend = 2, y = 0.05, yend = 0.05,
-    colour = "#FFFFFF", linewidth = 1.5
-  ) +
-  annotate(
-    "label", label = "2 SD: 95%", x = 0, y = 0.05,
-    colour = "gray10", fill = "#FFFFFF"
-  ) +
-  # Axis labels and title
-  xlab("Standard deviation (SD)") +
-  ylab("Density") +
-  scale_x_continuous(breaks = seq(-4, 4, 1)) +
-  ggtitle("The Normal Distribution") +
-  theme_minimal()  # Use a clean theme
-
+  scale_x_continuous(breaks = -3:3) +
+  theme_minimal()
 ```
 
-
-We will use R to simulate some distributions, and explore these to get a feel for them.
-R has functions for generating random numbers from different kinds of distributions. For example, the function `rnorm` will generate numbers from a normal distribution and `rpois` will generate numbers from a Poisson distribution.
+R has functions for generating random values from theoretical distributions. For example, `rnorm()` generates values from a normal distribution and `rpois()` generates values from a Poisson distribution.
 
 ## Normal distribution
 
-The `rnorm` function has three arguments. The first argument is simply the number of values you want to generate. Then, the second and third arguments specify the mean and standard deviation values of the distribution (i.e. where the distribution is centred and how spread out it is).
-
-The following command will produce 6 numbers from a distribution with a mean value of 5 and a standard deviation of 2. 
+The first argument to `rnorm()` is the number of values to generate. The `mean` and `sd` arguments specify \(\mu\) and \(\sigma\) of the population model. The following command generates six illustrative moth forewing lengths from a normal population with \(\mu = 28\) mm and \(\sigma = 4\) mm.
 
 ```{r 2-02-distributionsSummaryStats-2, echo = FALSE}
 set.seed(3542)
 ```
 
-```{r 2-02-distributionsSummaryStats-3, cache = TRUE}
-rnorm(6, 5, 2)
+```{r 2-02-distributionsSummaryStats-3}
+rnorm(6, mean = 28, sd = 4)
 ```
 
 ```{block 2-02-distributionsSummaryStats-4, type="do-something"}
-Try changing the values of the arguments to alter the number of values you generate, and to alter the mean and standard deviation.
+Change the arguments to alter the number of values, the population mean, and the population standard deviation. Remember to keep biologically meaningful units in mind.
 ```
 
-Let's use this to generate a larger data frame, and then place markers for the various measures of "spread" onto a plot. *Note that here I put a set of parentheses around the plot code to both display the result AND save the plot as an R object called `p1`*
+Here is a larger sample of 500 simulated forewing lengths. The histogram shows the empirical distribution of observations in this one sample.
 
-```{r 2-02-distributionsSummaryStats-5, message=FALSE, fig.height=3, fig.width = 4,fig.align='center',cache = TRUE,echo = -1}
+```{r 2-02-distributionsSummaryStats-5, message = FALSE, fig.height = 3, fig.width = 4, fig.align = 'center'}
 set.seed(42)
-rn <- data.frame(d1 = rnorm(500, 5, 2))
-summary(rn) # Take a look
-
-# Plot the data
-(p1 <- ggplot(rn, aes(x = d1)) +
-  geom_histogram()
+normal_sample <- data.frame(
+  forewing_length_mm = rnorm(500, mean = 28, sd = 4)
 )
-```
 
-We can calculate the mean and standard deviation using `summarise` (along with other estimates of "spread"). The mean and standard deviation values will be close (but not identical) to the values you set when you generated the distribution. 
-
-*Note that here I put a set of parentheses around the code to both display the result AND save the result in an object called `sv`*
-
-```{r 2-02-distributionsSummaryStats-6, message=FALSE}
-(sv <- rn %>%
-  summarise(
-    meanEst = mean(d1),
-    sdEst = sd(d1),
-    varEst = var(d1),
-    semEst = sd(d1) / sqrt(n())
+(normal_histogram <- ggplot(normal_sample, aes(x = forewing_length_mm)) +
+  geom_histogram(bins = 30, fill = "steelblue", colour = "white") +
+  labs(
+    x = "Individual forewing length (mm)",
+    y = "Number of moths"
   )
 )
 ```
 
-Let's use the function `geom_vline` to add some markers to the plot from above to show these values...
+The **sample mean** and **sample SD** summarise the observed sample. They do not require the observations to be normal, and calculating them does not itself fit a normal model. If we explicitly assume a normal population model, the sample statistics can also be used to estimate the model parameters \(\mu\) and \(\sigma\). These are distinct activities: describing observed data versus fitting or assuming a probability model.
 
-```{r 2-02-distributionsSummaryStats-7, message=FALSE, fig.height=3, fig.width = 4,fig.align='center'}
-(p2 <- p1 +
-  geom_vline(xintercept = sv$meanEst, linewidth = 2) + # mean
-  geom_vline(xintercept = sv$meanEst + sv$sdEst, linewidth = 1) + # high
-  geom_vline(xintercept = sv$meanEst - sv$sdEst, linewidth = 1) # low
+```{r 2-02-distributionsSummaryStats-6, message = FALSE}
+(normal_summary <- normal_sample %>%
+  summarise(
+    n = n(),
+    mean_mm = mean(forewing_length_mm),
+    sd_mm = sd(forewing_length_mm),
+    variance_mm2 = var(forewing_length_mm)
+  )
 )
 ```
 
-We can compare these with the true values (the values we set when we generated the data), by adding them to the plot in a different colour (mean=5, sd=2).
+The black lines below show the sample mean and one sample SD on either side. The red lines show the known population values used by `rnorm()`: \(\mu = 28\) mm and \(\sigma = 4\) mm. Mean and SD describe location and spread; they do not describe every feature of a distribution, so always inspect the data as well.
 
-```{r 2-02-distributionsSummaryStats-8, message=FALSE, fig.height=3, fig.width = 4,fig.align='center'}
-(p3 <- p2 +
-  geom_vline(xintercept = 5, linewidth = 2, colour = "red") + # mean
-  geom_vline(xintercept = 5 + 2, linewidth = 1, colour = "red") + # high
-  geom_vline(xintercept = 5 - 2, linewidth = 1, colour = "red") # low
+```{r 2-02-distributionsSummaryStats-7, message = FALSE, fig.height = 3, fig.width = 4, fig.align = 'center'}
+(normal_histogram_with_sample <- normal_histogram +
+  geom_vline(xintercept = normal_summary$mean_mm, linewidth = 1.2) +
+  geom_vline(
+    xintercept = normal_summary$mean_mm + c(-1, 1) * normal_summary$sd_mm,
+    linewidth = 0.8
+  )
 )
+```
+
+```{r 2-02-distributionsSummaryStats-8, message = FALSE, fig.height = 3, fig.width = 4, fig.align = 'center'}
+normal_histogram_with_sample +
+  geom_vline(xintercept = 28, linewidth = 1.2, colour = "red") +
+  geom_vline(
+    xintercept = 28 + c(-1, 1) * 4,
+    linewidth = 0.8, colour = "red"
+  )
 ```
 
 ```{block 2-02-distributionsSummaryStats-9, type="do-something"}
-Try repeating these plots with data that has different sample sizes. For example, use sample sizes of 5000, 250, 100, 50, 10. What do you notice? You should notice that for smaller sample sizes, the true distribution is not captured very well.
+**Core (10-12 minutes): normal simulation and summaries**
+
+Repeat the simulation and plots with sample sizes of 5000, 250, 50, and 10. Keep the population mean at 28 mm and the population SD at 4 mm.
+
+1. Which sample statistics vary between repetitions?
+2. Which values describe the fixed population used in the simulation?
+3. Do small samples always look symmetrical, even when sampled from a normal population?
+
+**Expected interpretation:** sample means and SDs vary from sample to sample. They tend to be close to the population values with larger samples, but a small random sample can look irregular by chance.
 ```
 
-When you calculate the mean and standard deviation, you are actually fitting a simple model: the mean and standard deviation are parameters of the model, which assumes that the data follow a normal distribution.
+### Sampling variation and the standard error
 
+The population distribution, the distribution of individual measurements in one sample, and the **sampling distribution of sample means** are three different objects. If we independently repeat a study, each sample will contain different individuals and will usually produce a different sample mean.
 
+The **standard deviation (SD)** describes spread among individual observations. The **standard error of the mean (SEM)** estimates how much the sample mean would vary across hypothetical repeated independent samples of the same size. In a simple independent and identically distributed setting,
 
-```{block 2-02-distributionsSummaryStats-10, type="do-something"}
-Try adding lines for the standard error of the mean to one of your histograms.
+\[
+\mathrm{SEM} = \frac{s}{\sqrt{n}},
+\]
+
+where \(s\) is the sample SD and \(n\) is the sample size. Clustered observations, repeated measurements on the same individual, and other complex designs can make this naive formula inappropriate.
+
+The following simulation repeatedly samples moth forewing lengths from the same normal population. The biological variation among individual moths remains \(\sigma = 4\) mm in both cases. Only the number of independently sampled moths changes.
+
+```{r 2-02-distributionsSummaryStats-sampling-distributions, fig.height = 5, fig.width = 6, fig.align = 'center'}
+set.seed(852)
+
+sample_means_n16 <- replicate(
+  1000,
+  mean(rnorm(16, mean = 28, sd = 4))
+)
+sample_means_n64 <- replicate(
+  1000,
+  mean(rnorm(64, mean = 28, sd = 4))
+)
+
+sampling_results <- data.frame(
+  sample_mean = c(sample_means_n16, sample_means_n64),
+  sample_size = factor(
+    rep(c("n = 16", "n = 64"), each = 1000),
+    levels = c("n = 16", "n = 64")
+  )
+)
+
+ggplot(sampling_results, aes(x = sample_mean)) +
+  geom_histogram(bins = 30, fill = "steelblue", colour = "white") +
+  geom_vline(xintercept = 28, linetype = "dashed") +
+  facet_wrap(~sample_size, ncol = 1) +
+  labs(
+    x = "Sample mean forewing length (mm)",
+    y = "Number of simulated samples"
+  )
 ```
 
+We can compare the empirical SD of the 1,000 simulated sample means with the theoretical SEM, \(\sigma/\sqrt{n}\). The empirical values will be close rather than identical because the simulation contains a finite number of repetitions.
+
+```{r 2-02-distributionsSummaryStats-sem-comparison}
+sem_comparison <- data.frame(
+  sample_size = c(16, 64),
+  empirical_sem_mm = c(
+    sd(sample_means_n16),
+    sd(sample_means_n64)
+  ),
+  theoretical_sem_mm = c(
+    4 / sqrt(16),
+    4 / sqrt(64)
+  )
+)
+
+sem_comparison
+```
+
+The theoretical SEMs are 1 mm for \(n = 16\) and 0.5 mm for \(n = 64\). Increasing the independent sample size makes the sampling distribution narrower, but it does not change the population mean of 28 mm or the population SD of 4 mm.
+
+```{block 2-02-distributionsSummaryStats-sampling-exercise, type="do-something"}
+**Core (12-15 minutes): sampling distributions and SEM**
+
+Run the simulation, inspect the graph, and then change the two sample sizes. Answer these questions:
+
+1. What changes between sample sizes 16 and 64: the spread among individual moths, or the spread among sample means?
+2. Which quantity stays at 4 mm, and which decreases as sample size increases?
+3. Would increasing the sample size remove bias caused by sampling only moths attracted to a light trap?
+
+**Expected interpretation:** the variation among sample means decreases, while the biological SD among individuals remains 4 mm. A larger sample improves precision under suitable sampling, but it does not repair a systematically biased sampling mechanism.
+```
+
+This narrowing is an example of the **law of large numbers**: under appropriate assumptions, sample means converge towards the population mean as \(n\) grows. Do not confuse this with the **central limit theorem**, which concerns the shape of the sampling distribution under particular conditions.
 
 ## Comparing normal distributions
 
-Because normal distributions all have the same shape, it can be hard to grasp the effect of changing the distribution's parameters viewing them in isolation. In this section you will write some code to compare two normal distributions. This approach can be useful when considering whether a proposed experiment will successfully detect a difference between treatment groups. We'll look at this topic, known as "power analysis", in greater detail in a later class. For now we will simply use `ggplot` to get a better feel for the normal distribution.
+**Extension.** This section is useful for exploring the effects of changing normal-distribution parameters, but it is not required for the core practical.
 
-Let's use `rnorm` to generate a larger data frame with two sets of numbers from different distributions: (d1: mean = 5, sd = 2; d2: mean = 8, sd = 1). 
+Normal distributions share a general bell shape, so comparing them can help us understand how their means and SDs differ. Here we simulate two distributions: `d1` has mean 5 and SD 2, whereas `d2` has mean 8 and SD 1.
 
-```{r 2-02-distributionsSummaryStats-11, message=FALSE,cache = TRUE,echo = -1}
+```{r 2-02-distributionsSummaryStats-11, message = FALSE}
 set.seed(42)
-rn <- data.frame(d1 = rnorm(500, 5, 2), d2 = rnorm(500, 8, 1))
-summary(rn)
+normal_comparison <- data.frame(
+  d1 = rnorm(500, mean = 5, sd = 2),
+  d2 = rnorm(500, mean = 8, sd = 1)
+)
+summary(normal_comparison)
 ```
 
-The summaries (above) show that the mean and the width of the distributions vary, but we should always plot our data. So lets make a plot in `ggplot`. In the dataset I created I have the data arranged by columns side-by-side, but `ggplot` needs the values to be arranged in a single column, and the identifier of the sample ID in a second column. I can use the function `pivot_longer` to rearrange the data into the required format.
+The data are currently arranged in separate columns. We use `pivot_longer()` to put the values in one column and the distribution identifier in another, as required for this `ggplot()`.
 
-```{r 2-02-distributionsSummaryStats-12, message=FALSE, fig.height=3, fig.width = 4,fig.align='center'}
-rn <- pivot_longer(rn,
-  cols = c(d1, d2), names_to = "sampleID",
-  values_to = "value"
-) # rearrange data
+```{r 2-02-distributionsSummaryStats-12, message = FALSE, fig.height = 3, fig.width = 4, fig.align = 'center'}
+normal_comparison_long <- normal_comparison %>%
+  pivot_longer(
+    cols = c(d1, d2),
+    names_to = "sample_id",
+    values_to = "value"
+  )
 
-# Plot histograms using "identity", and make them transparent
-ggplot(rn, aes(x = value, fill = sampleID)) +
-  geom_histogram(position = "identity", alpha = 0.5)
+ggplot(normal_comparison_long, aes(x = value, fill = sample_id)) +
+  geom_histogram(bins = 30, position = "identity", alpha = 0.5) +
+  labs(x = "Simulated value", y = "Number of observations", fill = "Distribution")
 ```
-
 
 ```{block 2-02-distributionsSummaryStats-13, type="do-something"}
-Try changing the distributions and re-plotting them (you can change the number of samples, the mean values and the standard deviations).
+**Extension:** change the sample sizes, means, and SDs, then re-plot the distributions. Which parameter changes location, and which changes spread?
 ```
 
 ## Poisson distribution
 
-The Poisson distribution is typically used when dealing with count data. The values must be whole numbers (integers) and they cannot be negative. The shape of the distributions varies with the "`lambda`" parameter, which is the arithmetic mean of the distribution. Due to the zero bounds, small values of `lambda` will give more skewed distributions.
+The Poisson distribution is a model for counts observed over a defined amount of sampling effort, space, or time. Values are non-negative integers. For example, \(X\) might be the number of moths captured **per trap-night** when all trap-nights use comparable methods and effort.
 
-```{r 2-02-distributionsSummaryStats-14, echo=FALSE, fig.height=3, fig.width = 4,fig.align='center'}
-set.seed(42)
-poissonData <- data.frame(x = seq(0, 10, 1)) %>%
-  mutate(dens = dpois(x, lambda = 2))
+The model has one parameter, \(\lambda\). For a theoretical Poisson variable,
 
-L2 <- ggplot(poissonData, aes(x = x, y = dens)) +
+\[
+E[X] = \mathrm{Var}(X) = \lambda,
+\]
+
+so its SD is \(\sqrt{\lambda}\). Small values of \(\lambda\) produce strongly right-skewed distributions; the shape becomes more symmetrical as \(\lambda\) increases.
+
+The function `dpois()` gives a **probability mass** for each possible integer outcome, not a probability density. The height at each integer below is \(P(X = x)\).
+
+```{r 2-02-distributionsSummaryStats-14, echo = FALSE, fig.height = 3, fig.width = 6, fig.align = 'center'}
+poisson_lambda_2 <- data.frame(x = 0:10) %>%
+  mutate(probability = dpois(x, lambda = 2))
+
+plot_lambda_2 <- ggplot(poisson_lambda_2, aes(x = x, y = probability)) +
   geom_point() +
-  geom_segment(aes(x = x, xend = x, y = 0, yend = dens)) +
+  geom_segment(aes(xend = x, y = 0, yend = probability)) +
   scale_x_continuous(breaks = 0:10) +
-  xlab("x") +
-  ylab("Density") +
+  labs(x = "Moths per trap-night", y = "P(X = x)", title = "lambda = 2") +
   theme_minimal()
 
-poissonData <- data.frame(x = seq(0, 10, 1)) %>%
-  mutate(dens = dpois(x, lambda = 5))
+poisson_lambda_5 <- data.frame(x = 0:10) %>%
+  mutate(probability = dpois(x, lambda = 5))
 
-L5 <- ggplot(poissonData, aes(x = x, y = dens)) +
+plot_lambda_5 <- ggplot(poisson_lambda_5, aes(x = x, y = probability)) +
   geom_point() +
-  geom_segment(aes(x = x, xend = x, y = 0, yend = dens)) +
+  geom_segment(aes(xend = x, y = 0, yend = probability)) +
   scale_x_continuous(breaks = 0:10) +
-  xlab("x") +
-  ylab("Density") +
+  labs(x = "Moths per trap-night", y = "P(X = x)", title = "lambda = 5") +
   theme_minimal()
 
-L2 + ggtitle("lambda = 2") + L5 + ggtitle("lambda = 5")
+plot_lambda_2 + plot_lambda_5
 ```
 
+Real ecological counts often have variance greater than the mean, called **overdispersion**, so the Poisson distribution is a useful starting model rather than a universal choice. If trapping effort varies, raw counts from different trap-nights are not directly comparable without adjustment; this is addressed later in the Poisson GLM chapter.
 
-Let's generate and plot some Poisson distributed data.
+Let us simulate 500 trap-nights with \(\lambda = 2.4\) moths per trap-night. The histogram bins are centred on integer counts.
 
-
-```{r 2-02-distributionsSummaryStats-15, message=FALSE, fig.height=3, fig.width = 4,fig.align='center',cache = TRUE,echo = -1}
+```{r 2-02-distributionsSummaryStats-15, message = FALSE, fig.height = 3, fig.width = 4, fig.align = 'center'}
 set.seed(23)
-rp <- data.frame(d1 = rpois(500, 2.4))
-summary(rp) # Take a look
+poisson_sample <- data.frame(
+  moths_per_trap_night = rpois(500, lambda = 2.4)
+)
 
-# Plot the data
-(p1 <- ggplot(rp, aes(x = d1)) +
-  geom_histogram(binwidth = 1) # we know the bins will be 1
+(poisson_histogram <- ggplot(poisson_sample, aes(x = moths_per_trap_night)) +
+  geom_histogram(
+    binwidth = 1, boundary = -0.5,
+    fill = "steelblue", colour = "white"
+  ) +
+  scale_x_continuous(breaks = 0:max(poisson_sample$moths_per_trap_night)) +
+  labs(x = "Moths captured per trap-night", y = "Number of trap-nights")
 )
 ```
-
 
 ```{block 2-02-distributionsSummaryStats-16, type="do-something"}
-Try changing the value of lambda and look at how the shape changes. 
-Calculate the mean values and compare those with `lambda` (they should be very similar).
+**Core (10-12 minutes): Poisson counts**
+
+Change lambda and inspect how the shape changes. For each value, calculate the sample mean and variance.
+
+1. At which values of lambda is the distribution most skewed?
+2. Are the sample mean and variance exactly equal to lambda, or only approximately equal?
+3. What observation unit and sampling effort do these counts describe?
+
+**Expected interpretation:** low expected counts are strongly skewed. Sample means and variances fluctuate around the theoretical value lambda, and comparisons require a consistent unit such as one trap-night.
 ```
 
-Let's calculate summary statistics of mean and standard deviation for this distribution
+Here are several useful summaries, including the sample size and units.
 
-```{r 2-02-distributionsSummaryStats-17, message=FALSE}
-(sv <- rp %>%
+```{r 2-02-distributionsSummaryStats-17, message = FALSE}
+(poisson_summary <- poisson_sample %>%
   summarise(
-    meanEst = mean(d1),
-    sdEst = sd(d1)
+    n_trap_nights = n(),
+    mean_moths_per_trap_night = mean(moths_per_trap_night),
+    sd_moths_per_trap_night = sd(moths_per_trap_night),
+    variance = var(moths_per_trap_night),
+    median_moths_per_trap_night = median(moths_per_trap_night),
+    iqr_moths_per_trap_night = IQR(moths_per_trap_night)
   )
 )
 ```
-Now lets plot the mean and the 2 times the standard deviation on the graph. Remember that for the normal distribution (above) that 95% of the data were within 2 times the standard deviation.
 
-```{r 2-02-distributionsSummaryStats-18, fig.height=3, fig.width = 4,fig.align='center'}
-p1 +
-  geom_vline(xintercept = sv$meanEst, linewidth = 2) +
-  geom_vline(xintercept = sv$meanEst + 2 * sv$sdEst, linewidth = 1) +
-  geom_vline(xintercept = sv$meanEst - 2 * sv$sdEst, linewidth = 1)
+The next plot preserves the previous example of placing the mean and mean \(\pm\) 2 SD on the distribution.
+
+```{r 2-02-distributionsSummaryStats-18, fig.height = 3, fig.width = 4, fig.align = 'center'}
+poisson_histogram +
+  geom_vline(
+    xintercept = poisson_summary$mean_moths_per_trap_night,
+    linewidth = 1.2
+  ) +
+  geom_vline(
+    xintercept = poisson_summary$mean_moths_per_trap_night +
+      c(-2, 2) * poisson_summary$sd_moths_per_trap_night,
+    linewidth = 0.8
+  )
 ```
 
-This looks like a TERRIBLE fit: The mean is not close to the most common value in the data set and the lower limit of the standard deviation indicates we should expect some negative values - this is impossible for Poisson data. The reason for this is that mean and standard deviation, and therefore standard error, are intended for normally distributed data. When the data come from other distributions we must take another approach.
+This is a poor description of the distribution if we treat the three lines as though they should describe the shape of these non-negative integer counts. The problem is not the mean or SD. The problem is treating a symmetric interval around the mean as though it must describe a skewed distribution.
 
-So how should we summarise this data?
+The Poisson mean is meaningful: it is the expected count per unit effort, and a sample mean is often the most relevant estimate of that quantity. Its SD is also meaningful. However, **mean \(\pm\) 2 SD is neither a fitted probability distribution nor a general 95% interval**. For skewed or discrete counts, it need not contain 95% of observations and its lower endpoint may fall below zero. That lower line is not a prediction that negative moth counts can occur.
 
-One approach is to report the median as a measure of "central tendency" instead of the mean, and to report "quantiles" of the data along with the range (i.e. minimum and maximum). Quantiles are simply the cut points that divide the data into parts. For example, the 25% quantile is the point where (if the data were arranged in order) one quarter of the values would fall below; the 50% quantile would mark the middle of the data (= the median); the 75% quantile would be the point when three-quarters of the data are below. You can calculate those things using `dplyr`'s `summarise`. However, you can also simply use the base R `summary` command.
+The mean and mode also need not coincide in a skewed distribution. The most common observed count describes the mode, while the mean describes the long-run expected count. They answer different questions.
+
+Median and quantiles can provide complementary summaries when we want to describe a typical observation and robust spread. The 25%, 50%, and 75% quantiles are values below which 25%, 50%, and 75% of observations fall. The 50% quantile is the median. The **interquartile range** is \(IQR = Q3 - Q1\). In R, `range()` returns the minimum and maximum as two values; the numerical range is `max(x) - min(x)`.
 
 ```{r 2-02-distributionsSummaryStats-19}
-(sv <- rp %>%
+(poisson_quantiles <- poisson_sample %>%
   summarise(
-    minVal = min(d1),
-    q25 = quantile(d1, 0.25),
-    med = median(d1),
-    q75 = quantile(d1, 0.75),
-    maxVal = max(d1)
+    n_trap_nights = n(),
+    minimum = min(moths_per_trap_night),
+    q1 = quantile(moths_per_trap_night, 0.25),
+    median = median(moths_per_trap_night),
+    q3 = quantile(moths_per_trap_night, 0.75),
+    iqr = IQR(moths_per_trap_night),
+    maximum = max(moths_per_trap_night),
+    numerical_range = max(moths_per_trap_night) - min(moths_per_trap_night)
   )
 )
 
-# base R summary is just as good.
-summary(rp$d1)
+summary(poisson_sample$moths_per_trap_night)
 ```
+
+Median and IQR are not obligatory replacements whenever data are non-normal. Choose summaries according to the scientific question, and plot the full distribution whenever possible. For moth trapping, the mean count per trap-night may be central to estimating expected abundance, while the median and IQR add information about a typical trap-night.
 
 ## Comparing normal and Poisson distributions
 
-To get a better feel for how these two distributions differ, lets use the same approach we used above to plot two distributions together.
+**Extension.** This comparison is useful for seeing the difference between continuous and discrete distributions, but it is not required for the core practical.
 
-```{r 2-02-distributionsSummaryStats-20, fig.height=3, fig.width = 4,fig.align='center',echo=-1,cache = TRUE}
+```{r 2-02-distributionsSummaryStats-20, fig.height = 3, fig.width = 4, fig.align = 'center'}
 set.seed(42)
-rn <- data.frame(
-  normDist = rnorm(500, 2, 2),
-  poisDist = rpois(500, 2.4)
-)
-summary(rn)
+distribution_comparison <- data.frame(
+  normal = rnorm(500, mean = 2, sd = 2),
+  poisson = rpois(500, lambda = 2.4)
+) %>%
+  pivot_longer(
+    cols = c(normal, poisson),
+    names_to = "distribution",
+    values_to = "value"
+  )
 
-rn <- pivot_longer(rn,
-  cols = c(normDist, poisDist),
-  names_to = "sampleID", values_to = "value"
-) # rearrange data
-
-# Plot histograms using "identity", and make them transparent
-ggplot(rn, aes(x = value, fill = sampleID)) +
-  geom_histogram(position = "identity", alpha = 0.5, binwidth = 1)
+ggplot(distribution_comparison, aes(x = value, fill = distribution)) +
+  geom_histogram(
+    position = "identity", alpha = 0.5,
+    binwidth = 1, boundary = -0.5
+  ) +
+  labs(x = "Simulated value", y = "Number of observations", fill = "Distribution")
 ```
 
 ```{block 2-02-distributionsSummaryStats-21, type="do-something"}
-Try changing the arguments in the `rnorm` and `rpois` commands to change the distributions. 
-```
- 
-
-Finally, let's take another view of these data and look at them using box plots. Box plots are a handy alternative to histograms and many people prefer them.
-
-```{r 2-02-distributionsSummaryStats-22, fig.height=3, fig.width = 4,fig.align='center'}
-ggplot(rn, aes(x = sampleID, y = value, fill = sampleID)) +
-  geom_boxplot()
+**Extension:** change the arguments to `rnorm()` and `rpois()`. Which model can generate negative or non-integer values? How does changing lambda affect Poisson skewness?
 ```
 
-You should see the main features of both distributions are captured pretty well. The normal distribution is approximately symmetrical and the Poisson distribution is skewed (one whisker longer then the other) and cannot be <0. Which graph to you prefer? (there's no right answer!)
+Box plots provide a compact view of median, quartiles, and potential outliers. They can be useful, but they may hide multimodality and the discrete nature of counts, so they do not replace a more detailed plot in every situation.
 
+```{r 2-02-distributionsSummaryStats-22, fig.height = 3, fig.width = 4, fig.align = 'center'}
+ggplot(distribution_comparison, aes(x = distribution, y = value, fill = distribution)) +
+  geom_boxplot() +
+  labs(x = "Distribution", y = "Simulated value") +
+  guides(fill = "none")
+```
+
+### Choosing summaries
+
+There is no universally correct choice of summary. Start with the scientific question and inspect the distribution.
+
+- For nearly symmetric continuous measurements, report \(n\), units, mean, and SD.
+- For markedly skewed measurements, median and IQR are often useful; the mean may still answer an important scientific question, so consider reporting both.
+- For counts, plot the integer distribution and report the mean with an appropriate spread; median and IQR may add a useful description of a typical observation.
+- For proportions, report the numerator, denominator, and proportion, for example 18 survivors out of 30 birds (0.60).
 
 ## The law of large numbers
 
+The **law of large numbers** states that, under appropriate assumptions, a sample mean converges towards the population mean as the sample size grows. For a 0/1 variable, the mean is a proportion, so long-run observed proportions converge towards the underlying probability.
 
-The **law of large numbers** is one of the most important ideas in probability. It states that *as the sample size grows large, the sample mean converges to the population mean*. In other words, as sample size increases, you get a better idea what the true value of the mean is. 
+This is a repeated-sampling statement about random error. It does not say that every larger sample is closer to the truth, and it does not rescue a systematically biased sampling mechanism. Larger representative samples tend to estimate their target more precisely; larger biased samples can remain wrong.
 
-In this section you will demonstrate this law using coin tosses or dice throws. Since it is tiresome to toss coins hundreds of times it is convenient to simulate the data using **R**. Conceptually, what we are trying to do here is treat the dice rolling/coin tossing as experiments where the aim is to find the probability of getting a head/tail, or a particular number on the dice. It is useful to use dice and coins because we are pretty sure that we know what the "true" answer is: the probability of throwing a 1 on a fair dice is 1/6, while the probability of throwing a head/tail with a flipped coin is 0.5.
+Coins and dice are useful illustrations because their theoretical probabilities are known. A fair coin has a probability of 0.5 for heads, and a fair die has a probability of \(1/6\) for each face.
 
 ### Coin flipping
 
-Here's how to simulate a coin toss in R.
+**Extension.** The dice exercise below is the required law-of-large-numbers activity. Use this coin example if time permits.
 
-
-```{r 2-02-distributionsSummaryStats-23, echo=-1,cache = TRUE}
+```{r 2-02-distributionsSummaryStats-23, echo = -1}
 set.seed(20)
-coinToss <- c("Heads", "Tails")
-sample(coinToss, 1)
+coin_sides <- c("Heads", "Tails")
+sample(coin_sides, 1)
 ```
 
-And here is how to simulate 6 coin tosses and make a table of the results. Note, we must use the `replace = TRUE` argument. Please ask if you don't understand why this is necessary.
+We use `replace = TRUE` for repeated tosses because each coin is returned to the same state before the next toss. Without replacement, R would remove a sampled outcome from the available vector, which is not how repeated coin tosses work.
 
-```{r 2-02-distributionsSummaryStats-24, echo=-1,cache = TRUE}
+```{r 2-02-distributionsSummaryStats-24, echo = -1}
 set.seed(25)
-result <- sample(coinToss, 6, replace = TRUE)
-table(result)
+coin_results <- sample(coin_sides, 6, replace = TRUE)
+table(coin_results)
 ```
 
-We can "wrap" the `table` function with the `as.data.frame` to turn the data into a data frame that works with `ggplot` You'll probably get different results than me because this is a random process:
-
-```{r 2-02-distributionsSummaryStats-25, echo=-1, fig.cap=('Barplot of 6 simulated coin tosses'),cache = TRUE}
+```{r 2-02-distributionsSummaryStats-25, echo = -1, fig.cap = 'Proportions from six simulated coin tosses'}
 set.seed(2)
-result <- data.frame(result = sample(coinToss, 6, replace = TRUE))
+coin_results <- data.frame(
+  result = factor(
+    sample(coin_sides, 6, replace = TRUE),
+    levels = coin_sides
+  )
+)
 
-ggplot(result, aes(x = result)) +
-  geom_bar()
+ggplot(coin_results, aes(x = result)) +
+  geom_bar(aes(y = after_stat(count / sum(count)))) +
+  geom_hline(yintercept = 0.5, linetype = "dashed") +
+  labs(x = "Coin result", y = "Observed proportion")
 ```
-
 
 ```{block 2-02-distributionsSummaryStats-26, type="do-something"}
-Try this several times with small sample sizes (e.g. 4, 6, 8) and see what happens to the proportions of heads/tails. Think about what the expected outcome should be. What do you notice?
-
-Now increase the sample size (e.g. to 20, 50, 100) and see what happens to the proportions of heads/tails. What do you notice?
+**Extension:** repeat the coin simulation with 6, 20, 50, and 100 tosses. Does the observed proportion move steadily towards 0.5 on every repetition, or does it fluctuate while tending to become more stable overall?
 ```
-
-
 
 ## Exercise: Virtual dice
 
-Let's try the same kind of thing with the roll of (virtual) dice.
+For one roll of a fair die, each face has probability \(1/6\):
 
-Here's how to do one roll of the dice:
-
-```{r 2-02-distributionsSummaryStats-27, echo=-1, results='asis',cache = TRUE}
+```{r 2-02-distributionsSummaryStats-27, echo = -1, results = 'asis'}
 set.seed(123)
-diceRoll <- 1:6
-sample(diceRoll, 1)
+dice_faces <- 1:6
+sample(dice_faces, 1)
 ```
 
-Now it's your turn...
+For repeated rolls, use `replace = TRUE` because rolling one face does not make that face unavailable on the next roll. To estimate the probability of rolling a six, code each roll as 1 when it is a six and 0 otherwise. The mean of this indicator is the observed proportion of sixes and tends towards \(1/6\) as the number of independent rolls grows.
 
-1) Simulate 10 rolls of the dice, and make a table of results using R.
+```{r 2-02-distributionsSummaryStats-dice-six}
+set.seed(852)
+dice_rolls_90 <- sample(dice_faces, 90, replace = TRUE)
+is_six <- as.integer(dice_rolls_90 == 6)
+mean(is_six)
+```
 
-2) Now simulate 90 rolls of the dice. Put the results into a `data.frame` (see the chapter __An R refresher__ for help with this). Plot the results as a bar plot using `geom_bar` in `ggplot`. Add a horizontal line using `geom_hline` to show the **expected** result based on what you know about probability.
+The following fully runnable example compares proportions for 30, 90, 600, and 6000 rolls. Converting faces to a factor with levels 1 to 6, then joining to all combinations, ensures that every face appears even if a small sample contains zero examples of one face.
 
-3) Try adjusting the code to simulate dice rolls with small (say, 30) and large (say, 600, or 6000, or 9000) samples. Observe what happens to the proportions, and compare them to the expected value. What does this tell you about the importance of sample size when trying to estimate real phenomena?
+```{r 2-02-distributionsSummaryStats-dice-proportions, fig.height = 5, fig.width = 7, fig.align = 'center'}
+set.seed(852)
+sample_sizes <- c(30, 90, 600, 6000)
+
+dice_rolls <- data.frame(
+  sample_size = rep(sample_sizes, times = sample_sizes),
+  face = factor(
+    c(
+      sample(dice_faces, 30, replace = TRUE),
+      sample(dice_faces, 90, replace = TRUE),
+      sample(dice_faces, 600, replace = TRUE),
+      sample(dice_faces, 6000, replace = TRUE)
+    ),
+    levels = dice_faces
+  )
+)
+
+all_faces <- expand.grid(
+  sample_size = sample_sizes,
+  face = factor(dice_faces, levels = dice_faces)
+)
+
+dice_proportions <- dice_rolls %>%
+  count(sample_size, face, name = "count") %>%
+  right_join(all_faces, by = c("sample_size", "face")) %>%
+  mutate(
+    count = coalesce(count, 0L),
+    proportion = count / sample_size,
+    sample_size = factor(sample_size, levels = sample_sizes)
+  )
+
+ggplot(dice_proportions, aes(x = face, y = proportion)) +
+  geom_col(fill = "steelblue") +
+  geom_hline(yintercept = 1 / 6, linetype = "dashed") +
+  facet_wrap(~sample_size) +
+  labs(
+    x = "Die face",
+    y = "Observed proportion",
+    title = "Observed proportions from fair-die simulations"
+  )
+```
+
+The dashed line is an expected **proportion**, \(1/6\), so it stays fixed for every sample size. If we plotted counts instead, the expected count for each face would be \(n/6\), which changes with \(n\). Relative frequencies tend to stabilise as \(n\) increases, but absolute differences between observed and expected counts do not have to shrink.
+
+```{block 2-02-distributionsSummaryStats-dice-exercise, type="do-something"}
+**Core (12-15 minutes): virtual dice**
+
+Run the example, then write code for one additional sample size of your choice and add it to the comparison.
+
+1. What quantity does the dashed line at 1/6 represent?
+2. Why is `replace = TRUE` required?
+3. Do the proportions become more stable with larger sample sizes, and does this imply that absolute count differences must become smaller?
+4. Would more rolls correct a die that is physically biased towards six?
+
+**Expected interpretation:** the reference is the probability for each face of a fair die. Larger independent samples usually give more stable proportions, but count deviations can grow in absolute terms. More observations improve precision around the probability generated by the process; they do not make a biased die fair.
+```
+
+## Take-home points
+
+- A sample supports conclusions about a target population only through its sampling design; sample size cannot repair systematic selection bias.
+- Centre, spread, and shape answer different questions. Report \(n\), units, and summaries suited to the scientific purpose, and inspect the distribution.
+- A normal model is continuous and symmetrical. A Poisson model describes non-negative integer counts and has theoretical mean and variance \(\lambda\).
+- SD describes variation among observations. SEM describes repeated-sampling variation in a sample mean under a stated design.
+- Larger independent samples generally improve precision, which underlies the law of large numbers and the frequentist repeated-sampling view of confidence intervals.
+
+These ideas lead into the following chapters on randomisation tests and statistical models, where we will separate biological signal from sampling variation more formally.
