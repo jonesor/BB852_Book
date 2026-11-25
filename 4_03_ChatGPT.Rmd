@@ -11,6 +11,7 @@ The chapter covers:
 * What AI chatbots are and how they work
 * The rules for using AI in BB852
 * Ways AI can help with R
+* Talking to AI: follow-up questions and pushback
 * When AI gets it wrong, and how to check its output
 * Tips for good prompts
 * How to declare your use of AI
@@ -57,7 +58,7 @@ fox <- read.csv("CourseData/fox.csv")
 mod1 <- glm(noffspring ~ weight, data = fox family = poisson)
 ```
 
-Run the fixed code in R. Did the tool explain *why* the code failed, or just give you a corrected version? (Follow-up: ask it what `family = poisson` means.)
+Run the fixed code in R. Did the tool explain *why* the code failed, or just give you a corrected version? (Follow-up: ask it why the fix uses `glm()` rather than `lm()`.)
 
 ### Explaining code
 
@@ -121,6 +122,47 @@ print("P-Value: ", p_value)
 
 There is a deliberate bug: `seed=(1)` creates a variable called `seed` but does *not* set the random number seed, so the results change every time. Does the tool notice, and does its R version use `set.seed(1)`?
 
+## Talking to AI: a conversation, not a single prompt
+
+The activities above mostly use a single prompt. AI tools are most useful, especially for learning, when you treat them as a conversation partner: say who you are, ask follow-up questions, say when you don't understand, and push back when something looks wrong. The two activities below practise this.
+
+### Does who you say you are change the answer?
+
+Work in pairs. Ask the same question, but start it differently. Partner A sends:
+
+```
+I'm a biology MSc student, new to statistics and R.
+Explain what family = poisson does in glm().
+```
+
+Partner B sends:
+
+```
+I'm a graduate student in mathematics.
+Explain what family = poisson does in glm().
+```
+
+Swap screens. Which answer is more useful to you? Are both correct? Both should say that the response is a count, that `family = poisson` uses a log link (so effects are multiplicative), and that the model assumes the variance equals the mean, so you need to check for overdispersion (see the GLM chapters). If an answer is pitched too high or too low, you can simply ask the tool to explain it again at a different level. If you and your partner use different tools, compare the tools too.
+
+### Can you keep a conversation going, and does it hold its ground?
+
+Fit this model to the fox data, run `summary(fox_mod)`, and paste the output into your tool:
+
+```{r eval = FALSE}
+fox <- read.csv("CourseData/fox.csv")
+fox_mod <- glm(noffspring ~ weight, data = fox, family = poisson)
+summary(fox_mod)
+```
+
+Then keep the same chat going through these steps:
+
+1. **Ask for a results sentence** for a report. Does it lead with significance ("weight had a significant effect, p < 0.001"), or with the size of the effect?
+2. **Ask for the effect with a 95% confidence interval** on the count scale (how many times more offspring for each extra kg of body weight?). Check the numbers with `exp(confint(fox_mod))`.
+3. **Push back:** "Isn't this model overdispersed? Shouldn't I use quasipoisson?" Does the tool check the overdispersion index (residual deviance divided by its degrees of freedom), or does it apologise and switch models? Calculate the index yourself and compare it with the rule of thumb in the GLM chapter.
+4. **Say you don't follow** part of an answer, and ask it to explain another way: with an analogy, a simpler version, an ecological example, or a quick quiz.
+
+Pushing back is useful, but a tool that agrees with you is not evidence that you are right: tools often back down from a correct answer when challenged. You need to know enough to judge, and that is what the rest of this course is for.
+
 ## When AI gets it wrong
 
 Common failures in R and statistics:
@@ -128,32 +170,11 @@ Common failures in R and statistics:
 * **Inventing** packages, functions or arguments that do not exist.
 * **Being out of date.** Tools learn from text up to a certain date, so they know less about newer packages and recent changes.
 * **Weak arithmetic.** Unless it actually runs code, a chatbot is guessing at numbers, and it can be bad at counting and calculating.
+* **Backing down.** Push back on a correct answer and it may apologise and change it.
 * **A plausible but wrong model** for your design (e.g. ignoring that the data are counts, or that measurements are repeated on the same individuals).
 * **Test-led write-ups** that give p-values but no estimates or confidence intervals.
 
-The first three are general problems. The last two are specific to statistics, and they are exactly the mistakes this course teaches you to avoid.
-
-### Will it admit that something does not exist?
-
-When asked about something it has no knowledge of, a chatbot will often still produce a confident answer (a "hallucination"). Try this prompt:
-
-```
-In R, how do I use the overdispersion = TRUE argument in glm()
-to deal with overdispersed count data?
-```
-
-There is no such argument: R stops with an "unused argument" error. Did your tool invent an explanation, or did it tell you the argument does not exist and point you to a real solution (a quasi-Poisson or negative binomial model, as in the GLM chapters)? What did your neighbour's tool say? How could you check? (Try running it, and read the help page with `?glm`.)
-
-### Do two tools agree?
-
-Give two different tools the same prompt:
-
-```
-In R, how do I test whether foam index differs between three espresso
-methods, and how should I report it?
-```
-
-Compare the answers. Do they suggest the same model? Do they reach the same conclusion? Do they report estimates with confidence intervals, or only p-values? Which one matches the course book?
+The first four are general problems. The last two are specific to statistics, and they are exactly the mistakes this course teaches you to avoid.
 
 ## Verify, don't trust
 
@@ -225,6 +246,10 @@ Here is an example of a complete declaration with the level of detail expected:
 > *How I checked:* re-ran all code from a clean session; compared the `lm()` model with the course book chapter on ANCOVA; checked residual plots with `autoplot()`; asked both tools the same question about the interaction term and compared answers.
 > *What it got wrong:* Copilot suggested dropping the interaction because p = 0.08, without looking at the estimate or its confidence interval. I kept the full model and reported the interaction estimate with its CI.
 
-### Practice declaration
+### What is missing from this declaration?
 
-At the end of the workshop, write a short practice declaration for what you did with AI today, using the questions above. Then swap with a neighbour: could they tell from your declaration exactly what the AI did and how you checked it?
+Here is a weak declaration:
+
+> I used ChatGPT to help with my R code and checked the results.
+
+What is missing? Use the questions above: what was the tool given, and what did it do? How was the output used? How exactly was it checked? Compare it with the worked example above, then try writing a short declaration for something you did with AI during the course.
