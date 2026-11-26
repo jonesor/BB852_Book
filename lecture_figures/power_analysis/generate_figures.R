@@ -563,6 +563,78 @@ save_text(c(
 ), "slide_25_regression_range")
 
 
+# Starling activity: power curves for three urban-rural differences ---------
+# In-lecture activity: students choose the smallest difference that matters
+# biologically, then read n for 80% power off this chart. Same recipe as the
+# insect example: rural mean 80 g, SD 6 g, two-sided t-test, 1000 replicates.
+
+ruralMean <- 80
+starlingSD <- 6
+starling_n <- seq(5, 160, by = 5)
+starling_diffs <- c(2, 4, 8)
+
+set.seed(123)
+starling_power <- expand.grid(n = starling_n, diff = starling_diffs)
+starling_power$Power <- mapply(function(n, d) {
+  sum(replicate(1000,
+    t.test(rnorm(n, ruralMean, starlingSD),
+           rnorm(n, ruralMean + d, starlingSD))$p.value) < 0.05) / 1000
+}, starling_power$n, starling_power$diff)
+starling_power$label <- factor(paste0(starling_power$diff, " g"),
+                               levels = paste0(starling_diffs, " g"))
+
+starling_cols <- c(`2 g` = bb852$light, `4 g` = bb852$slate, `8 g` = bb852$teal)
+
+# n for 80% power: the first n (steps of 5) whose simulated power is >= 0.8
+starling_n80 <- sapply(starling_diffs, function(d) {
+  sub <- starling_power[starling_power$diff == d, ]
+  sub$n[which(sub$Power >= 0.8)[1]]
+})
+starling_drops <- data.frame(
+  n = starling_n80,
+  label = factor(paste0(starling_diffs, " g"), levels = paste0(starling_diffs, " g"))
+)
+
+# Curve labels sit beside each curve, clear of the other two
+starling_labels <- data.frame(
+  n = c(100, 47, 24),
+  Power = c(0.52, 0.62, 1.07),
+  hjust = c(0, 0, 0),
+  text = paste0(starling_diffs, " g difference"),
+  label = factor(paste0(starling_diffs, " g"), levels = paste0(starling_diffs, " g"))
+)
+
+plots$starling_power_curves <- ggplot(starling_power,
+                                      aes(n, Power, colour = label)) +
+  geom_hline(yintercept = 0.8, colour = bb852$coral, linetype = "dashed",
+             linewidth = 0.8) +
+  geom_segment(data = starling_drops,
+               aes(x = n, xend = n, y = 0.8, yend = 0),
+               linetype = "dotted", linewidth = 0.7) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1.8) +
+  geom_text(data = starling_drops, aes(x = n, y = -0.06, label = paste0("n = ", n)),
+            size = pt(15), family = bb852_font, fontface = "bold") +
+  geom_text(data = starling_labels,
+            aes(label = text, hjust = hjust),
+            size = pt(16), family = bb852_font, fontface = "bold") +
+  annotate("text", x = 62, y = 0.845, label = "80% power", hjust = 0,
+           colour = bb852$coral, size = pt(16), family = bb852_font) +
+  scale_colour_manual(values = starling_cols) +
+  scale_x_continuous(breaks = seq(0, 160, 20),
+                     expand = expansion(mult = c(0.02, 0.03))) +
+  scale_y_continuous(limits = c(-0.09, 1.1), breaks = seq(0, 1, 0.2),
+                     labels = function(x) paste0(round(100 * x), "%")) +
+  labs(x = "Birds per group", y = "Power") +
+  theme_bb852()
+
+save_text(c(
+  "Starling activity: rural mean 80 g, SD 6 g, 1000 replicates, set.seed(123)",
+  paste0("First n (steps of 5) with simulated power >= 0.8 for a ",
+         starling_diffs, " g difference: ", starling_n80)
+), "starling_power_curves")
+
+
 # Write figures ----------------------------------------------------------------
 
 for (name in names(plots)) {
